@@ -2,64 +2,118 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Тренер: Все упражнения, Журнал и Рекорды v24</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#121212">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>AI Тренер PRO v30 — Авто-отдых, Углы, Настройки</title>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #121212; color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 15px; }
-    h1 { font-size: 1.35rem; margin-bottom: 12px; text-align: center; }
-    .controls { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center; max-width: 640px; }
-    select, button { padding: 10px 12px; font-size: 0.9rem; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
-    select { background: #2c2c2c; color: #fff; }
-    button { background: #2563eb; color: #fff; transition: 0.2s; }
-    button:hover { background: #1d4ed8; }
-    button.switch { background: #4b5563; }
-    button.switch:hover { background: #374151; }
+    body { background: #0f1115; color: #f3f4f6; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 12px; }
+    .header-row { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 640px; margin-bottom: 10px; }
+    h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .badge { background: #2563eb; font-size: 0.7rem; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    
+    .controls { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 640px; }
+    select, button { padding: 9px 11px; font-size: 0.85rem; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: 0.15s; }
+    select { background: #1f242d; color: #fff; border: 1px solid #303642; }
+    button { background: #2563eb; color: #fff; }
+    button:active { transform: scale(0.97); }
+    button.switch { background: #374151; }
     button.voice-on { background: #059669; }
-    button.voice-off { background: #4b5563; opacity: 0.7; }
+    button.voice-off { background: #374151; opacity: 0.75; }
     button.timer-btn { background: #d97706; }
-    button.timer-btn:hover { background: #b45309; }
     button.save-btn { background: #7c3aed; }
-    button.save-btn:hover { background: #6d28d9; }
+    button.settings-btn { background: #1f242d; border: 1px solid #374151; color: #e5e7eb; }
     button.reset { background: #dc2626; }
-    button.reset:hover { background: #b91c1c; }
-    .dashboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; background: #1e1e1e; padding: 12px 10px; border-radius: 12px; width: 100%; max-width: 640px; text-align: center; }
-    .stat-box span { display: block; font-size: 0.75rem; color: #aaa; margin-bottom: 4px; }
-    .stat-box strong { font-size: 1.55rem; color: #4ade80; }
+
+    .dashboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; background: #181c23; padding: 10px 8px; border-radius: 12px; width: 100%; max-width: 640px; text-align: center; border: 1px solid #262c36; }
+    .stat-box span { display: block; font-size: 0.7rem; color: #9ca3af; margin-bottom: 3px; }
+    .stat-box strong { font-size: 1.45rem; color: #4ade80; }
     .stat-box strong.timer-val { color: #fbbf24; font-variant-numeric: tabular-nums; }
-    .stat-box strong.phase-val { font-size: 1rem; color: #60a5fa; line-height: 1.55rem; }
-    .stat-box strong.warn { color: #f87171; font-size: 0.9rem; line-height: 1.55rem; }
-    .video-container { position: relative; width: 100%; max-width: 640px; height: 48vh; min-height: 270px; max-height: 460px; background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); margin-bottom: 14px; }
+    .stat-box strong.phase-val { font-size: 0.92rem; color: #60a5fa; line-height: 1.45rem; }
+    .stat-box strong.warn { color: #f87171; font-size: 0.85rem; line-height: 1.45rem; }
+
+    .sub-stats { display: flex; justify-content: space-around; width: 100%; max-width: 640px; background: #181c23; border-radius: 10px; padding: 7px 10px; margin-bottom: 10px; font-size: 0.78rem; color: #9ca3af; border: 1px solid #262c36; }
+    .sub-stats b { color: #e5e7eb; }
+    .sub-stats b.bad { color: #f87171; }
+    .sub-stats b.rest-active { color: #38bdf8; }
+
+    .settings-drawer { display: none; width: 100%; max-width: 640px; background: #181c23; border: 1px solid #2e3543; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .settings-drawer.open { display: block; }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.85rem; gap: 10px; }
+    .setting-row:last-child { margin-bottom: 0; }
+    .setting-row label { color: #d1d5db; flex: 1; }
+    .setting-row input[type="range"] { flex: 1; accent-color: #2563eb; }
+    .setting-val { min-width: 48px; text-align: right; font-weight: 700; color: #60a5fa; font-size: 0.82rem; }
+
+    .video-container { position: relative; width: 100%; max-width: 640px; height: 48vh; min-height: 270px; max-height: 460px; background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); margin-bottom: 12px; border: 1px solid #262c36; }
     video, canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
     .mirrored { transform: scaleX(-1); }
-    .loader { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; background: rgba(0,0,0,0.85); z-index: 10; font-size: 1rem; text-align: center; padding: 15px; }
-    .fix-host-btn { background: #16a34a; color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; }
+    .loader { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; background: rgba(0,0,0,0.8); z-index: 10; font-size: 0.95rem; text-align: center; padding: 15px; }
+    .fix-host-btn { background: #16a34a; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; border: none; cursor: pointer; }
 
-    .panel { width: 100%; max-width: 640px; background: #1e1e1e; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .rest-banner { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(14, 116, 144, 0.92); color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; z-index: 8; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.4); white-space: nowrap; }
+
+    .panel { width: 100%; max-width: 640px; background: #181c23; border-radius: 12px; padding: 12px; margin-bottom: 12px; border: 1px solid #262c36; }
     .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .panel-header h2 { font-size: 1.05rem; color: #f3f4f6; }
+    .panel-header h2 { font-size: 1rem; color: #f3f4f6; }
     .panel-actions { display: flex; gap: 6px; }
-    .small-btn { padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; background: #374151; color: #e5e7eb; }
+    .small-btn { padding: 5px 9px; font-size: 0.78rem; border-radius: 6px; background: #374151; color: #e5e7eb; }
     .small-btn.danger { background: #7f1d1d; color: #fecaca; }
-    .records-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; }
-    .record-card { background: #262626; padding: 9px; border-radius: 8px; text-align: center; border: 1px solid #333; }
-    .record-card .rec-title { font-size: 0.78rem; color: #9ca3af; margin-bottom: 3px; }
-    .record-card .rec-val { font-size: 1.35rem; font-weight: 700; color: #fbbf24; }
-    .record-card .rec-sub { font-size: 0.7rem; color: #6b7280; margin-top: 2px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid #2e2e2e; }
+    .records-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 7px; }
+    .record-card { background: #212630; padding: 8px; border-radius: 8px; text-align: center; border: 1px solid #2e3543; }
+    .record-card .rec-title { font-size: 0.75rem; color: #9ca3af; margin-bottom: 2px; }
+    .record-card .rec-val { font-size: 1.3rem; font-weight: 700; color: #fbbf24; }
+    .record-card .rec-sub { font-size: 0.68rem; color: #6b7280; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 7px 5px; text-align: left; border-bottom: 1px solid #262c36; }
     th { color: #9ca3af; font-weight: 600; }
     td.num { font-weight: 700; color: #4ade80; }
-    .empty-msg { text-align: center; color: #6b7280; font-size: 0.85rem; padding: 10px 0; }
+    .empty-msg { text-align: center; color: #6b7280; font-size: 0.82rem; padding: 8px 0; }
   </style>
 </head>
 <body>
 
-  <h1>AI Счетчик строгих повторений</h1>
+  <div class="header-row">
+    <h1>AI Тренер <span class="badge">PRO v30</span></h1>
+    <button id="toggleSettingsBtn" class="settings-btn">⚙️ Настройки</button>
+  </div>
+
+  <!-- Выдвижная панель гибких настроек -->
+  <div class="settings-drawer" id="settingsDrawer">
+    <div class="setting-row">
+      <label>Строгость техники:</label>
+      <select id="strictnessSelect">
+        <option value="easy">Мягкая (новичок)</option>
+        <option value="normal" selected>Стандартная</option>
+        <option value="strict">Соревновательная</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <label>Автозапись подхода и отдых:</label>
+      <select id="autoRestSelect">
+        <option value="0">Выкл (вручную)</option>
+        <option value="60">Отдых 60 сек</option>
+        <option value="90" selected>Отдых 90 сек</option>
+        <option value="120">Отдых 2 мин</option>
+        <option value="180">Отдых 3 мин</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <label>Сдвиг линии перекладины:</label>
+      <input type="range" id="barOffsetRange" min="-40" max="40" value="0">
+      <span class="setting-val" id="barOffsetVal">0 px</span>
+    </div>
+    <div class="setting-row">
+      <label>Показывать углы на теле:</label>
+      <input type="checkbox" id="showAnglesCheck" checked style="width:18px; height:18px;">
+    </div>
+  </div>
 
   <div class="controls">
     <select id="exerciseSelect">
@@ -67,18 +121,18 @@
       <option value="dips">Брусья</option>
       <option value="pushups">Отжимания от пола</option>
       <option value="squats">Приседания</option>
-      <option value="situps">Пресс (подъем корпуса)</option>
+      <option value="situps">Пресс (корпус)</option>
     </select>
     <select id="timerSelect">
-      <option value="0">Без таймера</option>
+      <option value="0" selected>Без таймера</option>
       <option value="30">30 сек</option>
-      <option value="60" selected>60 сек</option>
+      <option value="60">60 сек</option>
       <option value="90">90 сек</option>
       <option value="120">2 мин</option>
     </select>
     <button id="startBtn">Камера</button>
-    <button id="timerStartBtn" class="timer-btn">Старт таймера</button>
-    <button id="saveSetBtn" class="save-btn">Записать подход</button>
+    <button id="timerStartBtn" class="timer-btn" style="display:none;">Старт таймера</button>
+    <button id="saveSetBtn" class="save-btn">Записать</button>
     <button id="switchCamBtn" class="switch">Вид</button>
     <button id="voiceBtn" class="voice-on">Голос: ВКЛ</button>
     <button id="resetBtn" class="reset">Сброс</button>
@@ -86,12 +140,12 @@
 
   <div class="dashboard">
     <div class="stat-box">
-      <span>Повторы</span>
+      <span>Чистые</span>
       <strong id="repCount">0</strong>
     </div>
     <div class="stat-box">
       <span>Время</span>
-      <strong id="timerDisplay" class="timer-val">01:00</strong>
+      <strong id="timerDisplay" class="timer-val">∞</strong>
     </div>
     <div class="stat-box">
       <span>Фаза</span>
@@ -103,9 +157,17 @@
     </div>
   </div>
 
+  <!-- Дополнительная телеметрия подхода -->
+  <div class="sub-stats">
+    <span>Брак (рывки): <b id="badRepCount" class="bad">0</b></span>
+    <span>Время подхода: <b id="tutDisplay">00:00</b></span>
+    <span>Отдых: <b id="restDisplay" class="rest-active">Готов</b></span>
+  </div>
+
   <div class="video-container">
+    <div class="rest-banner" id="restBanner">Отдых: 01:30</div>
     <div class="loader" id="loader">Нажмите «Камера»</div>
-    <video id="videoElement" class="mirrored" playsinline></video>
+    <video id="videoElement" class="mirrored" autoplay muted playsinline webkit-playsinline></video>
     <canvas id="canvasElement" class="mirrored"></canvas>
   </div>
 
@@ -128,6 +190,29 @@
   </div>
 
   <script>
+    // Автоматическая регистрация офлайн-кэша (Service Worker) при запуске по HTTPS или localhost
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      const swCode = `
+        const CACHE_NAME = 'ai-trainer-v30';
+        self.addEventListener('install', e => self.skipWaiting());
+        self.addEventListener('fetch', e => {
+          e.respondWith(
+            caches.match(e.request).then(cached => {
+              return cached || fetch(e.request).then(resp => {
+                if (e.request.url.includes('mediapipe')) {
+                  const clone = resp.clone();
+                  caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
+                }
+                return resp;
+              }).catch(() => cached);
+            })
+          );
+        });
+      `;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+    }
+
     const videoElement = document.getElementById('videoElement');
     const canvasElement = document.getElementById('canvasElement');
     const canvasCtx = canvasElement.getContext('2d');
@@ -140,6 +225,10 @@
     const voiceBtn = document.getElementById('voiceBtn');
     const resetBtn = document.getElementById('resetBtn');
     const repCountEl = document.getElementById('repCount');
+    const badRepCountEl = document.getElementById('badRepCount');
+    const tutDisplayEl = document.getElementById('tutDisplay');
+    const restDisplayEl = document.getElementById('restDisplay');
+    const restBannerEl = document.getElementById('restBanner');
     const timerDisplayEl = document.getElementById('timerDisplay');
     const stageTextEl = document.getElementById('stageText');
     const formStatusEl = document.getElementById('formStatus');
@@ -148,6 +237,23 @@
     const historyContainer = document.getElementById('historyContainer');
     const exportCsvBtn = document.getElementById('exportCsvBtn');
     const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+    // Элементы настроек
+    const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
+    const settingsDrawer = document.getElementById('settingsDrawer');
+    const strictnessSelect = document.getElementById('strictnessSelect');
+    const autoRestSelect = document.getElementById('autoRestSelect');
+    const barOffsetRange = document.getElementById('barOffsetRange');
+    const barOffsetVal = document.getElementById('barOffsetVal');
+    const showAnglesCheck = document.getElementById('showAnglesCheck');
+
+    toggleSettingsBtn.addEventListener('click', () => {
+      settingsDrawer.classList.toggle('open');
+    });
+
+    barOffsetRange.addEventListener('input', () => {
+      barOffsetVal.textContent = `${barOffsetRange.value} px`;
+    });
 
     function showLocalhostButton() {
       const targetUrl = window.location.href.replace('127.0.0.1', 'localhost');
@@ -180,8 +286,10 @@
     let workoutHistory = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 
     let count = 0;
+    let badCount = 0;
     let stage = null;
     let isRunning = false;
+    let isProcessingFrame = false;
     let facingMode = 'user';
     let stream = null;
     let animFrameId = null;
@@ -190,18 +298,37 @@
     let downFrames = 0;
     let upFrames = 0;
     let lastRepTime = 0;
+    let lastBadRepTime = 0;
+    let setStartTime = null;
     const REQUIRED_FRAMES = 3;
-    const MIN_REP_INTERVAL_MS = 900;
+    const MIN_REP_INTERVAL_MS = 850;
 
     let barY = null;
     let hangWristYHistory = [];
+    let lostHandFrames = 0;
 
-    let timerDuration = 60;
-    let timeLeft = 60;
+    // Таймеры работы и отдыха
+    let timerDuration = 0;
+    let timeLeft = 0;
     let timerInterval = null;
     let prepInterval = null;
     let isTimerActive = false;
     let isTimeUp = false;
+
+    let restInterval = null;
+    let restTimeLeft = 0;
+    let autoSaveTimeout = null;
+
+    // Параметры строгости
+    function getStrictnessParams() {
+      const mode = strictnessSelect.value;
+      if (mode === 'easy') {
+        return { hipMin: 135, pullupElbowTop: 105, dipElbowBottom: 100, pushupElbowBottom: 115, squatKneeBottom: 115, situpTorsoTop: 85 };
+      } else if (mode === 'strict') {
+        return { hipMin: 160, pullupElbowTop: 85, dipElbowBottom: 85, pushupElbowBottom: 95, squatKneeBottom: 95, situpTorsoTop: 68 };
+      }
+      return { hipMin: 150, pullupElbowTop: 95, dipElbowBottom: 90, pushupElbowBottom: 105, squatKneeBottom: 105, situpTorsoTop: 78 };
+    }
 
     function speakText(text) {
       if (!voiceEnabled) return;
@@ -235,6 +362,55 @@
       return `${m}:${s}`;
     }
 
+    function startRestTimer(seconds) {
+      clearInterval(restInterval);
+      if (seconds <= 0) return;
+      restTimeLeft = seconds;
+      restBannerEl.style.display = 'block';
+      restBannerEl.textContent = `Отдых: ${formatTime(restTimeLeft)}`;
+      restDisplayEl.textContent = formatTime(restTimeLeft);
+
+      restInterval = setInterval(() => {
+        restTimeLeft--;
+        restBannerEl.textContent = `Отдых: ${formatTime(restTimeLeft)}`;
+        restDisplayEl.textContent = formatTime(restTimeLeft);
+
+        if (restTimeLeft === 10) {
+          speakText("До конца отдыха десять секунд");
+        } else if (restTimeLeft <= 3 && restTimeLeft > 0) {
+          playBeep(750, 0.1);
+        } else if (restTimeLeft <= 0) {
+          clearInterval(restInterval);
+          restBannerEl.style.display = 'none';
+          restDisplayEl.textContent = "В работу!";
+          speakText("Отдых окончен! Следующий подход");
+        }
+      }, 1000);
+    }
+
+    function stopRestTimer() {
+      clearInterval(restInterval);
+      restBannerEl.style.display = 'none';
+      restDisplayEl.textContent = "В работе";
+    }
+
+    function scheduleAutoFinishSet() {
+      clearTimeout(autoSaveTimeout);
+      const restSec = parseInt(autoRestSelect.value, 10);
+      if (restSec === 0 || timerDuration > 0 || count === 0) return;
+
+      // Если пользователь слез со снаряда и 7 секунд не делает повторений — сохраняем подход и запускаем отдых
+      autoSaveTimeout = setTimeout(() => {
+        if (count > 0) {
+          const savedReps = count;
+          saveWorkoutSet(true);
+          resetCountersOnly();
+          speakText(`Подход из ${savedReps} записан. Отдых ${restSec} секунд`);
+          startRestTimer(restSec);
+        }
+      }, 7000);
+    }
+
     function saveWorkoutSet(autoSaved = false) {
       if (count <= 0) {
         if (!autoSaved) speakText("Сначала выполните хотя бы одно повторение");
@@ -244,12 +420,14 @@
       const now = new Date();
       const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
       const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-      const modeStr = timerDuration > 0 ? `${timerDuration} сек` : "Без таймера";
+      const tutSec = setStartTime ? Math.max(1, Math.round((Date.now() - setStartTime) / 1000)) : 0;
+      const modeStr = timerDuration > 0 ? `${timerDuration}с` : `${tutSec}с (авто)`;
 
       const entry = {
         id: Date.now(),
         exercise: exKey,
         reps: count,
+        badReps: badCount,
         mode: modeStr,
         datetime: `${dateStr} ${timeStr}`
       };
@@ -275,13 +453,13 @@
         card.innerHTML = `
           <div class="rec-title">${EXERCISE_NAMES[key]}</div>
           <div class="rec-val">${maxReps}</div>
-          <div class="rec-sub">${bestSet ? bestSet.mode : 'Нет данных'}</div>
+          <div class="rec-sub">${bestSet ? bestSet.datetime : 'Нет данных'}</div>
         `;
         recordsGrid.appendChild(card);
       });
 
       if (workoutHistory.length === 0) {
-        historyContainer.innerHTML = '<div class="empty-msg">Пока нет записанных подходов. Выполните упражнение и нажмите «Записать подход» (или дождитесь конца таймера).</div>';
+        historyContainer.innerHTML = '<div class="empty-msg">Подходы сохраняются автоматически через 7 сек после ухода со снаряда или по кнопке «Записать».</div>';
         return;
       }
 
@@ -289,22 +467,23 @@
         <table>
           <thead>
             <tr>
-              <th>Дата/время</th>
+              <th>Время</th>
               <th>Упражнение</th>
-              <th>Режим</th>
-              <th>Повторы</th>
+              <th>Длит.</th>
+              <th>Зачет (Брак)</th>
             </tr>
           </thead>
           <tbody>
       `;
 
       workoutHistory.forEach(item => {
+        const badLabel = item.badReps > 0 ? ` <span style="color:#f87171;font-size:0.75rem;">(${item.badReps})</span>` : '';
         rowsHtml += `
           <tr>
             <td>${item.datetime}</td>
             <td>${EXERCISE_NAMES[item.exercise] || item.exercise}</td>
             <td>${item.mode}</td>
-            <td class="num">${item.reps}</td>
+            <td class="num">${item.reps}${badLabel}</td>
           </tr>
         `;
       });
@@ -337,12 +516,8 @@
     function startCountdown() {
       if (timerDuration === 0) return;
       stopTimers();
-      
-      count = 0;
-      stage = null;
-      barY = null;
-      hangWristYHistory = [];
-      repCountEl.textContent = "0";
+      stopRestTimer();
+      resetCountersOnly();
 
       let prep = 3;
       isTimeUp = false;
@@ -376,8 +551,9 @@
               timerStartBtn.textContent = "Заново";
               
               if (count > 0) {
+                const saved = count;
                 saveWorkoutSet(true);
-                speakText(`Стоп! Результат ${count} записан в журнал`);
+                speakText(`Стоп! Результат ${saved} записан в журнал`);
               } else {
                 speakText("Стоп! Время вышло");
               }
@@ -394,15 +570,36 @@
       return angle;
     }
 
+    // Отрисовка живых градусов угла прямо возле сустава на экране
+    function drawJointAngle(point, angleDeg, color = '#fbbf24') {
+      if (!showAnglesCheck.checked || !point) return;
+      const x = point.x * canvasElement.width;
+      const y = point.y * canvasElement.height;
+      canvasCtx.save();
+      // Зеркалим текст обратно, если включена фронтальная камера
+      if (facingMode === 'user') {
+        canvasCtx.translate(x, y);
+        canvasCtx.scale(-1, 1);
+        canvasCtx.translate(-x, -y);
+      }
+      canvasCtx.font = 'bold 14px system-ui, sans-serif';
+      canvasCtx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      canvasCtx.fillRect(x + 6, y - 16, 42, 20);
+      canvasCtx.fillStyle = color;
+      canvasCtx.fillText(`${Math.round(angleDeg)}°`, x + 10, y - 2);
+      canvasCtx.restore();
+    }
+
     function checkStrictForm(shoulder, hip, knee, isFrontPushup = false) {
+      const params = getStrictnessParams();
       if (isFrontPushup || knee.visibility < 0.5 || hip.visibility < 0.5) {
         formStatusEl.textContent = "Чисто";
         formStatusEl.style.color = "#4ade80";
         return true;
       }
       const hipAngle = calculateAngle(shoulder, hip, knee);
-      if (hipAngle < 150) {
-        formStatusEl.textContent = "Держите корпус!";
+      if (hipAngle < params.hipMin) {
+        formStatusEl.textContent = "Раскачка!";
         formStatusEl.style.color = "#f87171";
         return false;
       }
@@ -412,11 +609,33 @@
     }
 
     function registerRep() {
+      clearTimeout(autoSaveTimeout);
+      stopRestTimer();
+      if (!setStartTime) setStartTime = Date.now();
       count++;
       lastRepTime = Date.now();
       repCountEl.textContent = count;
       speakText(count);
     }
+
+    function registerBadRep(reason) {
+      const now = Date.now();
+      if (now - lastBadRepTime > 1500) {
+        badCount++;
+        lastBadRepTime = now;
+        badRepCountEl.textContent = badCount;
+        stageTextEl.textContent = reason;
+        playBeep(320, 0.2);
+      }
+    }
+
+    // Обновление таймера длительности подхода (TUT) каждую секунду
+    setInterval(() => {
+      if (setStartTime && count > 0 && !isTimeUp) {
+        const sec = Math.floor((Date.now() - setStartTime) / 1000);
+        tutDisplayEl.textContent = formatTime(sec);
+      }
+    }, 1000);
 
     function onResults(results) {
       loader.style.display = 'none';
@@ -447,6 +666,7 @@
 
         const lm = results.poseLandmarks;
         const exercise = exerciseSelect.value;
+        const params = getStrictnessParams();
         const now = Date.now();
 
         const leftBodyVis = lm[11].visibility + lm[23].visibility + lm[25].visibility;
@@ -459,105 +679,109 @@
         const hip = useLeft ? lm[23] : lm[24];
         const knee = useLeft ? lm[25] : lm[26];
         const ankle = useLeft ? lm[27] : lm[28];
-        const nose = lm[0];
 
+        // 1. ПОДТЯГИВАНИЯ
         if (exercise === 'pullups') {
-          const leftVis = Math.min(lm[11].visibility, lm[13].visibility, lm[15].visibility);
-          const rightVis = Math.min(lm[12].visibility, lm[14].visibility, lm[16].visibility);
+          const leftArmOk = lm[11].visibility > 0.3 && lm[13].visibility > 0.25 && lm[15].visibility > 0.2;
+          const rightArmOk = lm[12].visibility > 0.3 && lm[14].visibility > 0.25 && lm[16].visibility > 0.2;
 
-          if (Math.max(leftVis, rightVis) < 0.5) {
-            stage = null;
-            barY = null;
-            hangWristYHistory = [];
-            stageTextEl.textContent = "Встаньте в кадр";
-            formStatusEl.textContent = "Не видно рук";
-            formStatusEl.style.color = "#fbbf24";
+          if (!leftArmOk && !rightArmOk) {
+            lostHandFrames++;
+            if (lostHandFrames > 14) {
+              if (stage !== null || barY !== null) {
+                stage = null;
+                barY = null;
+                hangWristYHistory = [];
+                stageTextEl.textContent = "Ожидание";
+                scheduleAutoFinishSet();
+              }
+            }
             downFrames = 0;
             upFrames = 0;
             canvasCtx.restore();
             return;
           }
+          lostHandFrames = 0;
 
-          let avgWristY, avgShoulderY, avgElbowAngle;
-          if (Math.min(leftVis, rightVis) >= 0.45) {
-            avgWristY = (lm[15].y + lm[16].y) / 2;
+          const leftGripY = Math.min(lm[15].y, lm[19].y);
+          const rightGripY = Math.min(lm[16].y, lm[20].y);
+
+          let avgGripY, avgShoulderY, avgElbowAngle;
+          if (leftArmOk && rightArmOk) {
+            avgGripY = (leftGripY + rightGripY) / 2;
             avgShoulderY = (lm[11].y + lm[12].y) / 2;
             avgElbowAngle = (calculateAngle(lm[11], lm[13], lm[15]) + calculateAngle(lm[12], lm[14], lm[16])) / 2;
-          } else if (leftVis > rightVis) {
-            avgWristY = lm[15].y;
+          } else if (leftArmOk) {
+            avgGripY = leftGripY;
             avgShoulderY = lm[11].y;
             avgElbowAngle = calculateAngle(lm[11], lm[13], lm[15]);
           } else {
-            avgWristY = lm[16].y;
+            avgGripY = rightGripY;
             avgShoulderY = lm[12].y;
             avgElbowAngle = calculateAngle(lm[12], lm[14], lm[16]);
           }
 
+          drawJointAngle(elbow, avgElbowAngle);
+
           const isStrict = checkStrictForm(shoulder, hip, knee, false);
-          const isHanging = avgWristY < avgShoulderY - 0.08;
+          const isHanging = avgGripY < avgShoulderY - 0.06;
 
-          // Сброс при спрыгивании
-          if (avgWristY > avgShoulderY - 0.02) {
-            if (stage !== null) {
+          // Сброс при спрыгивании с перекладины и запуск таймера авто-отдыха
+          if (avgGripY > avgShoulderY + 0.02) {
+            if (stage !== null || barY !== null) {
               stage = null;
+              barY = null;
+              hangWristYHistory = [];
               stageTextEl.textContent = "Ожидание";
+              scheduleAutoFinishSet();
             }
-            barY = null;
-            hangWristYHistory = [];
             downFrames = 0;
             upFrames = 0;
             canvasCtx.restore();
             return;
           }
 
-          // Защита от снятия рук с перекладины
-          if (barY !== null && avgWristY > barY + 0.07) {
-            stage = null;
-            barY = null;
-            hangWristYHistory = [];
-            stageTextEl.textContent = "Руки сняты";
-            downFrames = 0;
-            upFrames = 0;
-            canvasCtx.restore();
-            return;
-          }
+          clearTimeout(autoSaveTimeout);
 
-          // Визуальная линия перекладины на экране
-          if (barY !== null) {
-            canvasCtx.beginPath();
-            canvasCtx.moveTo(0, barY * canvasElement.height);
-            canvasCtx.lineTo(canvasElement.width, barY * canvasElement.height);
-            canvasCtx.strokeStyle = 'rgba(96, 165, 250, 0.85)';
-            canvasCtx.lineWidth = 2;
-            canvasCtx.setLineDash([8, 6]);
-            canvasCtx.stroke();
-            canvasCtx.setLineDash([]);
-          }
-
-          // Нижняя точка: вис на выпрямленных руках (> 150°)
-          if (avgElbowAngle > 150 && isHanging) {
+          // Нижняя точка виса
+          if (avgElbowAngle > 148 && isHanging) {
             downFrames++;
             upFrames = 0;
-            hangWristYHistory.push(avgWristY);
+            hangWristYHistory.push(avgGripY);
             if (hangWristYHistory.length > 5) hangWristYHistory.shift();
 
             if (downFrames >= 2) {
               stage = "down";
               stageTextEl.textContent = "Вис (внизу)";
-              // Фиксируем высоту перекладины ОДИН раз в начале виса, чтобы она не прыгала от полусогнутых рук
               if (barY === null && hangWristYHistory.length >= 2) {
                 barY = Math.min(...hangWristYHistory);
               }
             }
           }
-          // Верхняя точка: нос/глаза/рот должны подняться ВЫШЕ линии перекладины (barY), а не просто дотянуться!
-          else if (stage === "down" && barY !== null) {
-            const mouthY = (lm[9].y + lm[10].y) / 2;
-            // Строгое пересечение: подбородок/рот (mouthY) строго выше линии barY (с запасом -0.008 вверх, без поблажек вниз!)
-            const strictlyAboveBar = (mouthY < barY - 0.008) && (nose.y < barY - 0.015);
-            const handsStillOnBar = Math.abs(avgWristY - barY) < 0.055;
 
-            if (avgElbowAngle < 85 && strictlyAboveBar && handsStillOnBar) {
+          // Отрисовка линии перекладины с учетом пользовательского сдвига из настроек
+          const offsetNorm = parseInt(barOffsetRange.value, 10) / (canvasElement.height || 480);
+          const effectiveBarY = barY !== null ? (barY + offsetNorm) : null;
+
+          if (effectiveBarY !== null) {
+            canvasCtx.beginPath();
+            canvasCtx.moveTo(0, effectiveBarY * canvasElement.height);
+            canvasCtx.lineTo(canvasElement.width, effectiveBarY * canvasElement.height);
+            canvasCtx.strokeStyle = 'rgba(96, 165, 250, 0.95)';
+            canvasCtx.lineWidth = 3;
+            canvasCtx.setLineDash([8, 6]);
+            canvasCtx.stroke();
+            canvasCtx.setLineDash([]);
+          }
+
+          // Верхняя точка (работает как спереди, так и со спины)
+          if (stage === "down" && effectiveBarY !== null) {
+            const earY = (lm[7].y + lm[8].y) / 2;
+            const eyeY = (lm[2].y + lm[5].y) / 2;
+            const headTopAboveBar = (earY <= effectiveBarY + 0.008) || (eyeY <= effectiveBarY);
+            const shouldersPulledUp = avgShoulderY <= effectiveBarY + 0.095;
+
+            if (avgElbowAngle < params.pullupElbowTop && headTopAboveBar && shouldersPulledUp) {
               upFrames++;
               downFrames = 0;
               if (upFrames >= 2 && (now - lastRepTime > MIN_REP_INTERVAL_MS)) {
@@ -566,23 +790,24 @@
                   stageTextEl.textContent = "Засчитано!";
                   registerRep();
                 } else {
-                  stageTextEl.textContent = "Рывок (не зачет)";
+                  registerBadRep("Рывок (брак)");
                 }
               }
             } else {
               upFrames = 0;
             }
-          } else {
-            downFrames = 0;
-            upFrames = 0;
           }
-        } else if (exercise === 'dips') {
+        }
+
+        // 2. БРУСЬЯ
+        else if (exercise === 'dips') {
           const armVis = Math.min(shoulder.visibility, elbow.visibility, wrist.visibility);
           if (armVis < 0.6) {
-            stage = null;
-            stageTextEl.textContent = "Встаньте в кадр";
-            formStatusEl.textContent = "Не видно рук";
-            formStatusEl.style.color = "#fbbf24";
+            if (stage !== null) {
+              stage = null;
+              stageTextEl.textContent = "Ожидание";
+              scheduleAutoFinishSet();
+            }
             downFrames = 0;
             upFrames = 0;
             canvasCtx.restore();
@@ -590,10 +815,19 @@
           }
 
           const elbowAngle = calculateAngle(shoulder, elbow, wrist);
+          drawJointAngle(elbow, elbowAngle);
+
           const isStrict = checkStrictForm(shoulder, hip, knee, false);
           const isSupporting = wrist.y > shoulder.y + 0.05;
 
+          if (!isSupporting && stage !== null) {
+            stage = null;
+            stageTextEl.textContent = "Ожидание";
+            scheduleAutoFinishSet();
+          }
+
           if (elbowAngle > 155 && isSupporting) {
+            clearTimeout(autoSaveTimeout);
             upFrames++;
             downFrames = 0;
             if (upFrames >= REQUIRED_FRAMES) {
@@ -603,7 +837,7 @@
               stage = "up";
               stageTextEl.textContent = "Упор (вверху)";
             }
-          } else if (elbowAngle <= 90 && shoulder.y >= elbow.y - 0.05 && stage === "up") {
+          } else if (elbowAngle <= params.dipElbowBottom && shoulder.y >= elbow.y - 0.05 && stage === "up") {
             downFrames++;
             upFrames = 0;
             if (downFrames >= REQUIRED_FRAMES) {
@@ -611,20 +845,21 @@
                 stage = "down";
                 stageTextEl.textContent = "Нижняя точка";
               } else {
-                stageTextEl.textContent = "Раскачка (не зачет)";
+                registerBadRep("Раскачка (брак)");
               }
             }
           } else {
             downFrames = 0;
             upFrames = 0;
           }
-        } else if (exercise === 'pushups') {
+        }
+
+        // 3. ОТЖИМАНИЯ ОТ ПОЛА
+        else if (exercise === 'pushups') {
           const armVis = Math.min(shoulder.visibility, elbow.visibility, wrist.visibility);
           if (armVis < 0.6) {
             stage = null;
             stageTextEl.textContent = "Встаньте в кадр";
-            formStatusEl.textContent = "Не видно рук";
-            formStatusEl.style.color = "#fbbf24";
             downFrames = 0;
             upFrames = 0;
             canvasCtx.restore();
@@ -632,20 +867,26 @@
           }
 
           const elbowAngle = calculateAngle(shoulder, elbow, wrist);
+          drawJointAngle(elbow, elbowAngle);
+
           const shoulderWidth = Math.abs(lm[11].x - lm[12].x);
           const isFrontView = shoulderWidth > 0.14;
           const wristsOnFloor = wrist.y > shoulder.y + 0.04;
           const bodyNotStanding = Math.abs(shoulder.y - hip.y) < 0.38;
 
           if (!wristsOnFloor || !bodyNotStanding) {
-            stage = null;
-            stageTextEl.textContent = "Примите упор лежа";
+            if (stage !== null) {
+              stage = null;
+              stageTextEl.textContent = "Примите упор лежа";
+              scheduleAutoFinishSet();
+            }
             downFrames = 0;
             upFrames = 0;
             canvasCtx.restore();
             return;
           }
 
+          clearTimeout(autoSaveTimeout);
           const isStrict = checkStrictForm(shoulder, hip, knee, isFrontView);
           const armVerticalDrop = wrist.y - shoulder.y;
 
@@ -659,7 +900,7 @@
               stage = "up";
               stageTextEl.textContent = "Упор (вверху)";
             }
-          } else if ((elbowAngle <= 105 || armVerticalDrop < 0.11) && stage === "up") {
+          } else if ((elbowAngle <= params.pushupElbowBottom || armVerticalDrop < 0.11) && stage === "up") {
             downFrames++;
             upFrames = 0;
             if (downFrames >= REQUIRED_FRAMES) {
@@ -667,20 +908,21 @@
                 stage = "down";
                 stageTextEl.textContent = "Нижняя точка";
               } else {
-                stageTextEl.textContent = "Прогиб таза!";
+                registerBadRep("Прогиб таза!");
               }
             }
           } else {
             downFrames = 0;
             upFrames = 0;
           }
-        } else if (exercise === 'squats') {
+        }
+
+        // 4. ПРИСЕДАНИЯ
+        else if (exercise === 'squats') {
           const legVis = Math.min(hip.visibility, knee.visibility, ankle.visibility);
           if (legVis < 0.6) {
             stage = null;
             stageTextEl.textContent = "Отойдите дальше";
-            formStatusEl.textContent = "Не видно ног";
-            formStatusEl.style.color = "#fbbf24";
             downFrames = 0;
             upFrames = 0;
             canvasCtx.restore();
@@ -688,6 +930,7 @@
           }
 
           const kneeAngle = calculateAngle(hip, knee, ankle);
+          drawJointAngle(knee, kneeAngle);
           const hipToKneeY = knee.y - hip.y;
 
           if (kneeAngle > 160 && hipToKneeY > 0.12) {
@@ -696,13 +939,15 @@
             if (upFrames >= REQUIRED_FRAMES) {
               if (stage === "down" && (now - lastRepTime > MIN_REP_INTERVAL_MS)) {
                 registerRep();
+                scheduleAutoFinishSet();
               }
               stage = "up";
               stageTextEl.textContent = "Стоя (вверху)";
               formStatusEl.textContent = "Чисто";
               formStatusEl.style.color = "#4ade80";
             }
-          } else if ((kneeAngle <= 105 || hipToKneeY <= 0.07) && stage === "up") {
+          } else if ((kneeAngle <= params.squatKneeBottom || hipToKneeY <= 0.07) && stage === "up") {
+            clearTimeout(autoSaveTimeout);
             downFrames++;
             upFrames = 0;
             if (downFrames >= REQUIRED_FRAMES) {
@@ -715,7 +960,10 @@
             downFrames = 0;
             upFrames = 0;
           }
-        } else if (exercise === 'situps') {
+        }
+
+        // 5. ПРЕСС
+        else if (exercise === 'situps') {
           const avgShoulder = {
             x: (lm[11].x + lm[12].x) / 2,
             y: (lm[11].y + lm[12].y) / 2,
@@ -739,8 +987,6 @@
           const coreVis = Math.min(avgShoulder.visibility, avgHip.visibility, avgKnee.visibility);
           if (coreVis < 0.45) {
             stageTextEl.textContent = "Лягте боком в кадр";
-            formStatusEl.textContent = "Не видно корпус";
-            formStatusEl.style.color = "#fbbf24";
             downFrames = 0;
             upFrames = 0;
             canvasCtx.restore();
@@ -749,17 +995,22 @@
 
           const kneeAngle = calculateAngle(avgHip, avgKnee, avgAnkle);
           const torsoAngle = calculateAngle(avgShoulder, avgHip, avgKnee);
+          drawJointAngle(avgHip, torsoAngle);
           const shoulderLift = avgHip.y - avgShoulder.y;
 
           if (kneeAngle > 155) {
+            if (stage !== null) {
+              stage = null;
+              scheduleAutoFinishSet();
+            }
             stageTextEl.textContent = "Согните колени";
-            formStatusEl.textContent = "Ноги прямые";
-            formStatusEl.style.color = "#fbbf24";
             downFrames = 0;
             upFrames = 0;
             canvasCtx.restore();
             return;
           }
+
+          clearTimeout(autoSaveTimeout);
 
           if (torsoAngle > 110 && shoulderLift < 0.14) {
             downFrames++;
@@ -770,7 +1021,7 @@
               formStatusEl.textContent = "Чисто";
               formStatusEl.style.color = "#4ade80";
             }
-          } else if ((torsoAngle <= 78 || (torsoAngle <= 88 && shoulderLift > 0.22)) && stage === "down") {
+          } else if ((torsoAngle <= params.situpTorsoTop || (torsoAngle <= params.situpTorsoTop + 10 && shoulderLift > 0.22)) && stage === "down") {
             upFrames++;
             downFrames = 0;
             if (upFrames >= 2 && (now - lastRepTime > MIN_REP_INTERVAL_MS)) {
@@ -804,8 +1055,15 @@
 
     async function processVideo() {
       if (!isRunning) return;
-      if (videoElement.readyState >= 2) {
-        await pose.send({ image: videoElement });
+      if (!isProcessingFrame && videoElement.readyState >= 2 && videoElement.videoWidth > 0) {
+        isProcessingFrame = true;
+        try {
+          await pose.send({ image: videoElement });
+        } catch (e) {
+          console.error(e);
+        } finally {
+          isProcessingFrame = false;
+        }
       }
       animFrameId = requestAnimationFrame(processVideo);
     }
@@ -822,8 +1080,10 @@
       if (animFrameId) {
         cancelAnimationFrame(animFrameId);
       }
+      isRunning = false;
+      isProcessingFrame = false;
 
-      loader.textContent = "Включение камеры...";
+      loader.textContent = "Включение камеры и загрузка ИИ...";
       loader.style.display = 'flex';
 
       if (facingMode === 'user') {
@@ -836,27 +1096,43 @@
 
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: facingMode, width: { ideal: 640 }, height: { ideal: 480 } },
+          video: { facingMode: facingMode },
           audio: false
         });
         videoElement.srcObject = stream;
+        videoElement.setAttribute('playsinline', true);
+        videoElement.muted = true;
         await videoElement.play();
+
         isRunning = true;
+        loader.textContent = "Загрузка нейросети (подождите 2–4 сек)...";
         processVideo();
       } catch (err) {
         loader.textContent = "Ошибка доступа к камере: " + err.message;
       }
     }
 
-    function resetAll() {
+    function resetCountersOnly() {
+      clearTimeout(autoSaveTimeout);
       count = 0;
+      badCount = 0;
       stage = null;
       barY = null;
       hangWristYHistory = [];
+      lostHandFrames = 0;
       downFrames = 0;
       upFrames = 0;
+      setStartTime = null;
       repCountEl.textContent = "0";
+      badRepCountEl.textContent = "0";
+      tutDisplayEl.textContent = "00:00";
       stageTextEl.textContent = "Ожидание";
+    }
+
+    function resetAll() {
+      resetCountersOnly();
+      stopRestTimer();
+      restDisplayEl.textContent = "Готов";
       updateTimerUI();
     }
 
@@ -889,9 +1165,9 @@
 
     exportCsvBtn.addEventListener('click', () => {
       if (workoutHistory.length === 0) return;
-      let csv = "Дата и время;Упражнение;Режим;Повторения\n";
+      let csv = "Дата и время;Упражнение;Длительность;Засчитано;Брак\n";
       workoutHistory.forEach(item => {
-        csv += `${item.datetime};${EXERCISE_NAMES[item.exercise] || item.exercise};${item.mode};${item.reps}\n`;
+        csv += `${item.datetime};${EXERCISE_NAMES[item.exercise] || item.exercise};${item.mode};${item.reps};${item.badReps || 0}\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
